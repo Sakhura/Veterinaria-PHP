@@ -2,7 +2,7 @@
 --  VetSystem Pro — Esquema de Base de Datos
 --  Motor  : MySQL 8.0+
 --  Charset: utf8mb4
---  Autor  : [Nombre del Alumno]
+--  Autor  : Sabina Romero
 -- =============================================================
 
 -- Crear y seleccionar la base de datos
