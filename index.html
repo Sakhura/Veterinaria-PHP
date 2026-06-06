@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VetSystem Pro — Urgencias</title>
+  <!-- Google Fonts: Outfit (títulos) + DM Sans (cuerpo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       CABECERA PRINCIPAL
+       ══════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="site-header__brand">
+      <div class="site-header__paw" aria-hidden="true">🐾</div>
+      <div>
+        <h1 class="site-header__title">VetSystem Pro</h1>
+        <p  class="site-header__sub">Área de Urgencias Veterinarias</p>
+      </div>
+    </div>
+    <div class="site-header__actions">
+      <span class="site-header__clock" id="reloj" aria-label="Hora actual"></span>
+      <button class="btn btn--primary" id="btnNuevaAtencion" aria-label="Registrar nueva atención">
+        <span aria-hidden="true">＋</span> Nueva Atención
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════
+       PANEL DE ESTADÍSTICAS
+       ══════════════════════════════════════ -->
+  <section class="stats-grid" aria-label="Resumen estadístico">
+    <article class="stat-card" aria-label="Total de atenciones">
+      <span class="stat-card__emoji" aria-hidden="true">📋</span>
+      <div>
+        <p class="stat-card__val" id="statTotal">—</p>
+        <p class="stat-card__lbl">Total Atenciones</p>
+      </div>
+    </article>
+    <article class="stat-card" aria-label="Pacientes únicos">
+      <span class="stat-card__emoji" aria-hidden="true">🐕</span>
+      <div>
+        <p class="stat-card__val" id="statPacientes">—</p>
+        <p class="stat-card__lbl">Pacientes Únicos</p>
+      </div>
+    </article>
+    <article class="stat-card" aria-label="Veterinarios activos">
+      <span class="stat-card__emoji" aria-hidden="true">👩‍⚕️</span>
+      <div>
+        <p class="stat-card__val" id="statVets">—</p>
+        <p class="stat-card__lbl">Veterinarios Activos</p>
+      </div>
+    </article>
+    <article class="stat-card stat-card--alert" aria-label="Pacientes hospitalizados">
+      <span class="stat-card__emoji" aria-hidden="true">🏥</span>
+      <div>
+        <p class="stat-card__val" id="statHosp">—</p>
+        <p class="stat-card__lbl">Hospitalizados</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       CONTENIDO PRINCIPAL
+       ══════════════════════════════════════ -->
+  <main class="page-content">
+
+    <!-- Barra de filtros -->
+    <div class="filter-bar" role="search" aria-label="Filtros de búsqueda">
+      <div class="filter-bar__search">
+        <span class="filter-bar__ico" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="busqueda"
+          class="input"
+          placeholder="Buscar por paciente, veterinario, diagnóstico…"
+          aria-label="Búsqueda general"
+          autocomplete="off">
+      </div>
+      <div class="filter-bar__controls">
+        <select id="filtroEspecie" class="input input--sm" aria-label="Filtrar por especie">
+          <option value="">Todas las especies</option>
+          <option value="Perro">🐕 Perro</option>
+          <option value="Gato">🐈 Gato</option>
+          <option value="Ave">🐦 Ave</option>
+          <option value="Reptil">🦎 Reptil</option>
+          <option value="Conejo">🐰 Conejo</option>
+          <option value="Otro">🐾 Otro</option>
+        </select>
+        <input type="date" id="filtroFecha" class="input input--sm" title="Filtrar por fecha de ingreso" aria-label="Fecha de ingreso">
+        <button class="btn btn--ghost btn--sm" id="btnLimpiar">✕ Limpiar</button>
+        <button class="btn btn--outline btn--sm" id="btnExportar" title="Exportar tabla a CSV">⬇ CSV</button>
+      </div>
+    </div>
+
+    <!-- Tabla de atenciones -->
+    <div class="card">
+      <div class="card__head">
+        <h2 class="card__title">Registro de Atenciones</h2>
+        <span class="pill" id="conteo" aria-live="polite">0 registros</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="tablaAtenciones" aria-label="Listado de atenciones veterinarias">
+          <thead>
+            <tr>
+              <th scope="col">Ingreso</th>
+              <th scope="col">Paciente</th>
+              <th scope="col">Especie</th>
+              <th scope="col">Veterinario</th>
+              <th scope="col">Especialidad</th>
+              <th scope="col">Actividad</th>
+              <th scope="col">Diagnóstico</th>
+              <th scope="col">Destino</th>
+              <th scope="col">Alta</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTabla">
+            <!-- Filas generadas dinámicamente por app.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Estado vacío -->
+      <div class="empty-state" id="estadoVacio" hidden>
+        <p class="empty-state__ico" aria-hidden="true">🐾</p>
+        <p class="empty-state__msg">No se encontraron atenciones registradas</p>
+        <p class="empty-state__hint">Pulse "Nueva Atención" para agregar el primer registro</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ══════════════════════════════════════
+       OVERLAY DE FONDO
+       ══════════════════════════════════════ -->
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+  <!-- ══════════════════════════════════════
+       MODAL: NUEVA / EDITAR ATENCIÓN
+       ══════════════════════════════════════ -->
+  <div class="modal" id="modalAtencion" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <div class="modal__header">
+      <h3 class="modal__title" id="modalTitulo">Nueva Atención</h3>
+      <button class="modal__close" id="btnCerrarModal" aria-label="Cerrar modal">✕</button>
+    </div>
+    <div class="modal__body">
+      <form id="formAtencion" novalidate>
+        <input type="hidden" id="atencionId">
+
+        <!-- Sección 1: Fechas -->
+        <fieldset class="form-section">
+          <legend class="form-section__legend">📅 Datos de Ingreso</legend>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-lbl" for="fechaIngreso">Fecha de Ingreso *</label>
+              <input type="date" id="fechaIngreso" class="input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-lbl" for="fechaAlta">Fecha de Alta</label>
+              <input type="date" id="fechaAlta" class="input">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Sección 2: Paciente -->
+        <fieldset class="form-section">
+          <legend class="form-section__legend">🐾 Identificación del Paciente</legend>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-lbl" for="idPaciente">Mascota *</label>
+              <select id="idPaciente" class="input" required>
+                <option value="">Seleccione una mascota…</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-lbl">Especie / Raza</label>
+              <div class="form-display" id="especieDisplay" aria-live="polite">—</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-lbl">Propietario</label>
+            <div class="form-display" id="propietarioDisplay" aria-live="polite">—</div>
+          </div>
+        </fieldset>
+
+        <!-- Sección 3: Datos clínicos -->
+        <fieldset class="form-section">
+          <legend class="form-section__legend">👩‍⚕️ Datos Clínicos</legend>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-lbl" for="idVeterinario">Veterinario *</label>
+              <select id="idVeterinario" class="input" required>
+                <option value="">Seleccione veterinario…</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-lbl" for="idEspecialidad">Especialidad *</label>
+              <select id="idEspecialidad" class="input" required>
+                <option value="">Seleccione especialidad…</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-lbl" for="idActividad">Actividad Clínica *</label>
+              <select id="idActividad" class="input" required>
+                <option value="">Seleccione actividad…</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-lbl" for="idDestino">Destino del Paciente *</label>
+              <select id="idDestino" class="input" required>
+                <option value="">Seleccione destino…</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="diagnostico">Diagnóstico *</label>
+            <textarea
+              id="diagnostico"
+              class="input input--textarea"
+              rows="3"
+              required
+              placeholder="Describa el diagnóstico del paciente…"></textarea>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn--ghost" id="btnCancelarForm">Cancelar</button>
+          <button type="submit" class="btn btn--primary" id="btnGuardar">
+            <span id="textoGuardar">Guardar Atención</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MODAL: CONFIRMAR ELIMINACIÓN
+       ══════════════════════════════════════ -->
+  <div class="modal modal--sm" id="modalConfirmar" role="alertdialog" aria-modal="true" aria-labelledby="titleConfirm">
+    <div class="modal__header modal__header--danger">
+      <h3 class="modal__title" id="titleConfirm">Confirmar Eliminación</h3>
+      <button class="modal__close" id="btnCerrarConfirmar" aria-label="Cancelar eliminación">✕</button>
+    </div>
+    <div class="modal__body">
+      <div class="confirm-block">
+        <p class="confirm-block__ico" aria-hidden="true">⚠️</p>
+        <p class="confirm-block__txt" id="confirmMsg">
+          ¿Está seguro de que desea eliminar esta atención?<br>
+          <strong>Esta acción no puede deshacerse.</strong>
+        </p>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--ghost" id="btnCancelarElim">Cancelar</button>
+        <button class="btn btn--danger" id="btnConfirmarElim">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       NOTIFICACIONES TOAST
+       ══════════════════════════════════════ -->
+  <div class="toast-wrap" id="toastWrap" aria-live="assertive" aria-atomic="false"></div>
+
+  <!-- ══════════════════════════════════════
+       SPINNER DE CARGA
+       ══════════════════════════════════════ -->
+  <div class="loader" id="loader" role="status" aria-label="Cargando…" hidden>
+    <div class="loader__ring"></div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
